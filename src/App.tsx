@@ -12,6 +12,7 @@ import Team from "@/pages/Team";
 import Contact from "@/pages/Contact";
 import Login from "@/pages/Login";
 import Profile from "@/pages/Profile";
+import MyAppointments from "@/pages/MyAppointments";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
@@ -40,6 +41,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Profile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/meus-agendamentos"
+              element={
+                <ProtectedRoute>
+                  <MyAppointments />
                 </ProtectedRoute>
               }
             />

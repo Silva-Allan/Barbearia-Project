@@ -10,20 +10,48 @@ const { Pool } = pkg;
 
 dotenv.config();
 
+// Allow skipping TLS verification in development when PGSSLMODE=no-verify
+if (process.env.PGSSLMODE === 'no-verify') {
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
+
+// Global error handlers to surface runtime issues during dev
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled Rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+});
+
 const app = express();
 const JWT_SECRET = process.env.JWT_SECRET || 'elite-barber-secret-key-2026';
 
+const connectionString = process.env.DATABASE_URL || "postgresql://postgres.yvucptezzfcdkurbimsc:BarbeariaDoPai@aws-1-sa-east-1.pooler.supabase.com:5432/postgres";
+console.log('Iniciando criação do pool Postgres...');
 const pool = new Pool({
-    connectionString: "postgresql://postgres.yvucptezzfcdkurbimsc:BarbeariaDoPai@aws-1-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require",
-    ssl: {
-        rejectUnauthorized: false
-    }
+    connectionString,
+    ssl: process.env.PGSSLMODE === 'no-verify' ? { rejectUnauthorized: false } : undefined,
 });
+console.log('Pool Postgres criado.');
+
+// Log pool errors
+if (pool && typeof (pool as any).on === 'function') {
+    (pool as any).on('error', (err: any) => {
+        console.error('Postgres pool error:', err);
+    });
+}
 
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json());
+
+// Request logging for debugging (method, path, ip)
+app.use((req: any, res: any, next: any) => {
+    console.log(`[${new Date().toISOString()}] ${req.ip} ${req.method} ${req.originalUrl} Host:${req.headers.host}`);
+    next();
+});
 
 // Middleware de Autenticação
 const authenticateToken = (req: any, res: any, next: any) => {
@@ -222,6 +250,29 @@ app.get('/api/appointments', authenticateToken, isAdmin, async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Erro ao buscar agendamentos' });
+    }
+});
+
+// Client: list own appointments
+app.get('/api/appointments/my', authenticateToken, async (req: any, res: any) => {
+    try {
+        if (!req.user || !req.user.clientId) {
+            return res.status(400).json({ error: 'Cliente sem identificação' });
+        }
+
+        const result = await pool.query(`
+            SELECT a.*, p.name as "professionalName", s.title as "serviceTitle"
+            FROM "Appointment" a
+            LEFT JOIN "Professional" p ON a."professionalId" = p.id
+            LEFT JOIN "Service" s ON a."serviceId" = s.id
+            WHERE a."clientId" = $1
+            ORDER BY a.date DESC, a.time DESC
+        `, [req.user.clientId]);
+
+        res.json(result.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Erro ao buscar agendamentos do cliente' });
     }
 });
 
@@ -608,4 +659,14 @@ app.get('/health', (req, res) => {
 
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
+});
+
+// Log que o processo chegou até o fim do arquivo
+console.log('Servidor inicializado - fim do arquivo reached');
+// fim do arquivo
+
+// Final 404 logger (helps debugging unexpected 404s)
+app.use((req: any, res: any) => {
+    console.warn(`No route matched: ${req.method} ${req.originalUrl} from ${req.ip}`);
+    res.status(404).json({ error: 'Not Found' });
 });

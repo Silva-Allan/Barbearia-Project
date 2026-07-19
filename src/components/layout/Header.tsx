@@ -79,12 +79,21 @@ export function Header() {
                 </Button>
               </Link>
             ) : user ? (
-              <Link to="/perfil">
-                <Button variant="ghost" size="sm">
-                  <User className="w-4 h-4 mr-2" />
-                  Minha Conta
-                </Button>
-              </Link>
+              <>
+                <Link to="/perfil">
+                  <Button variant="ghost" size="sm" className="mr-2">
+                    <User className="w-4 h-4 mr-2" />
+                    Minha Conta
+                  </Button>
+                </Link>
+
+                <Link to="/meus-agendamentos">
+                  <Button variant="outline" size="sm">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Meus Agendamentos
+                  </Button>
+                </Link>
+              </>
             ) : (
               <Link to="/login">
                 <Button variant="ghost" size="sm">

@@ -20,7 +20,6 @@ import { DashboardHome } from "@/components/admin/DashboardHome";
 import { AdminAppointments } from "@/components/admin/AdminAppointments";
 import { AdminClients } from "@/components/admin/AdminClients";
 import { AdminServices } from "@/components/admin/AdminServices";
-import { AdminProducts } from "@/components/admin/AdminProducts";
 import { AdminSettings } from "@/components/admin/AdminSettings";
 import { AppointmentsReport } from "@/components/admin/reports/AppointmentsReport";
 import { FinancialReport } from "@/components/admin/reports/FinancialReport";
@@ -32,7 +31,6 @@ const navItems = [
   { href: "/admin/agendamentos", label: "Agendamentos", icon: Calendar },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
   { href: "/admin/servicos", label: "Serviços", icon: Scissors },
-  { href: "/admin/produtos", label: "Produtos", icon: Package },
   { href: "/admin/equipe", label: "Equipe", icon: Users },
 ];
 
@@ -193,7 +191,6 @@ export default function Admin() {
             <Route path="/agendamentos" element={<AdminAppointments />} />
             <Route path="/clientes" element={<AdminClients />} />
             <Route path="/servicos" element={<AdminServices />} />
-            <Route path="/produtos" element={<AdminProducts />} />
             <Route path="/equipe" element={<AdminProfessionals />} />
             <Route path="/configuracoes" element={<AdminSettings />} />
             <Route path="/relatorios/agendamentos" element={<AppointmentsReport />} />
